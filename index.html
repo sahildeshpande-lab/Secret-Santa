@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa reveal</title>
+<meta name="claude:search" content="A team Secret Santa reveal page. Each colleague types their personal code and privately sees who they are the Secret Santa of, along with the gift budget and exchange day. Festive red, pine green and gold with a wrapped gift that opens, like a Kris Kringle name picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#b3122e;--redd:#8a0d22;--pine:#0f5132;--gold:#e8b21e;--card:light-dark(#fff,#22121a);--ink:light-dark(#1d1416,#f6ecee);--mut:light-dark(#6b5a5e,#c2aeb3);--line:light-dark(#ead9dc,#3d2530);--soft:light-dark(#fbf1f2,#2a1820);--bg:light-dark(#b3122e,#4a0712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center;padding:24px 16px;position:relative}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff5 1.5px,transparent 2px),radial-gradient(circle,#fff3 1px,transparent 1.5px);background-size:60px 60px,37px 37px;background-position:0 0,18px 22px}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;font-size:16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.card{position:relative;background:var(--card);border-radius:24px;max-width:460px;width:100%;padding:28px 26px 30px;text-align:center;box-shadow:0 24px 70px #0007;border-top:10px solid var(--gold)}
+svg.gift{width:170px;height:auto;margin:-8px auto 4px;display:block}
+#lid{transition:transform .7s cubic-bezier(.3,1.6,.5,1);transform-origin:120px 86px}
+.open #lid{transform:translate(0,-34px) rotate(-14deg)}
+h1{font-size:clamp(32px,8vw,44px)}
+.sub{color:var(--mut);margin:8px 0 18px}
+form{display:grid;gap:10px}
+input{width:100%;text-align:center;letter-spacing:.06em;text-transform:uppercase;font-weight:800;font-size:20px;border:2px solid var(--line);background:light-dark(#fff,#140a0c);color:var(--ink);border-radius:14px;padding:12px}
+button{cursor:pointer;min-height:50px;border-radius:999px;border:0;padding:10px 22px;font-weight:800;background:var(--red);color:#fff;font-size:18px}
+button:hover{background:var(--redd)}button:disabled{opacity:.6;cursor:wait}
+.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-size:16px;min-height:44px}
+.ghost:hover{background:var(--line)}
+.err{color:var(--red);font-weight:700;min-height:1.5em;margin:0}
+.who{font-family:"Yeseva One",serif;font-size:clamp(36px,10vw,52px);color:var(--red);line-height:1.1;margin:8px 0 14px;overflow-wrap:anywhere}
+.meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.meta span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:700}
+.pop{animation:pop .55s ease-out}
+@keyframes pop{0%{transform:scale(.75);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.list{list-style:none;padding:0;margin:14px 0;text-align:start;max-height:55vh;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.list li:last-child{border-bottom:0}.list b{color:var(--red)}
+.foot{font-size:13px;color:var(--mut);margin:16px 0 0}
+</style>
+<main class="card" id="card">
+  <svg class="gift" viewBox="0 0 240 200" aria-hidden="true">
+    <ellipse cx="120" cy="190" rx="90" ry="8" fill="#0002"/>
+    <rect x="38" y="96" width="164" height="92" rx="8" fill="#0f5132"/>
+    <rect x="108" y="96" width="24" height="92" fill="#e8b21e"/>
+    <g id="lid">
+      <rect x="28" y="74" width="184" height="30" rx="7" fill="#146b43"/>
+      <rect x="108" y="74" width="24" height="30" fill="#f2c443"/>
+      <path d="M120 74c-26-34-60-28-52-8 6 13 32 10 52 8z" fill="#e8b21e"/>
+      <path d="M120 74c26-34 60-28 52-8-6 13-32 10-52 8z" fill="#f2c443"/>
+      <circle cx="120" cy="72" r="9" fill="#c9960f"/>
+    </g>
+  </svg>
+
+  <section id="ask">
+    <h1>Secret Santa</h1>
+    <p class="sub">Enter the code you were sent to find out who you're buying a gift for.</p>
+    <form id="f" autocomplete="off">
+      <input id="code" aria-label="Your Secret Santa code" placeholder="e.g. SNOW-1234" autocapitalize="characters" spellcheck="false">
+      <p class="err" id="err" role="alert"></p>
+      <button id="go">Reveal my match</button>
+    </form>
+  </section>
+
+  <section id="res" hidden aria-live="polite"></section>
+
+  <section id="closed" hidden>
+    <h1>That's a wrap!</h1>
+    <p class="sub">This Secret Santa has ended. Hope you loved your gift. Merry Christmas!</p>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+{
+const D={"salt":"E99+TuhPA/ixs5onilAslA==","it":200000,"n":18,"e":[{"iv":"gz5GWazeCOJx1r17","ct":"iziCj/rDCkhlwukBSW4sqneSBurZZZDq9Lx0G8KZn3sQYnnTa8Pw5YhfZ/I5QTGscLmXMO9oDQ=="},{"iv":"DbEdo8C9OFvLxdam","ct":"Qqa5s8gitqAAnaIkm0rySCCisJhm2OsYegjA9IL4lMdzMrrLY1iF6gCa01M1UJ4tcap5Ad0="},{"iv":"fe8unyRp/FBYv6rp","ct":"gFq2jcnTPztAcs4AXsgKzgjeVyTT9+w4oKcJzTUqdLAClUHDQojnfuzgwmQC83dm5w=="},{"iv":"CuDf+tznnjnjXjAQ","ct":"tGjhnVaM8E2rf6MclKiIK9iw7RpDzMn+Gz/0qMlR7vSi7jFA7mpVxRQlX5txIlD2jKp885dPbt3f"},{"iv":"XD/tLmtQJUMeocnp","ct":"OHFVc4NSFZgiq43XOi2UFVHj9XX65Cm+0dCKTsGgkqePEU/uvH3qNXT8p2hVBPMfXC+dy/3z9a+KBFfI"},{"iv":"SAxpoJlu45BZXGC+","ct":"zj4H+yxrQADH5qVqKSAdy8xlEgoSP1/enu4x0/qgl71MeL8hQBIPqG2a0CQ="},{"iv":"BIyy+Pz37Wu4GM75","ct":"3hIaB5I93XF6bxRlsOaspG80Py0xuiHgsusgd69OFAquAIzV0xl/rOrE"},{"iv":"Q4LUu26XDm0uAhry","ct":"vPRca0csFNCzZgEzEBmGw8JmqA2r6xZSo7yvN075IioXRU8OG6ADFDfIQSu+8bkQxNI="},{"iv":"rkGBTwTT5B9WhaYW","ct":"ODFdP7N8ODbHRhdDYyDGtbdAujbT3BUyMDGNB+wh8fqcSVPECKxcA7RFQw=="},{"iv":"xgXCruAd2uhx5PGG","ct":"7RtbnBnN4qjWZts3YdkWLCpr/LU8n4qJYfEAIFvndhQEbVzNA3fEkQE="},{"iv":"tQoYGsymMRh2HcBt","ct":"qGw7t2uEIYcPIL1QnpzjeqLlylsp9FSG8Psrmd/grawYKNf0Bm4N6jSXIB2rtSdkZPq1c92sGuKNEOHb6Q4="},{"iv":"pPwJ/MqjDedmwOZB","ct":"dW5kUqICrytQHNE/gwqp5fQ1DS0qVHsfNlmsjpuXXuKrrvde7faTk8yTj4fQEek="},{"iv":"K1VMaQZ15n0N2HNW","ct":"+szZuNC0xVEwu8EM31D4LmzkER5C9b+dVeWcPFgR6qdCPQ6VUqee1AzHjpzAsV/s//GCUqiORaBrumTMlXy4dtTSlfekrcu/uUTbE33U9mnWrHpQg13AX0EqNHLLbkMhr9o2YXUbLux7BNR3dzd42mCZEiG2lx08YWU7D7P8Rcao9Sa7/wr90BJH5FOiBAE7AtayRLnbK6bNdmVmZhjvdsXcQeQmWK0kb7NvTyrz8i+ko5C8kRnUHXGCf+hGFL5UWp+HqTmHHAXX6W2KK4Cd1LODGrpQDCk0jIJrWasa2TUaobuOt+SjqUzpakDwT9+/3rq6t0hL2I00yvJcZwIL9pdO/uzQOdWpmY4liT7Jjj6M01m0C6+5554EOiU7j2S9mC9cX89twR5mOl2iGN4+yUkxOl0R2qkrdpzpE8lvrqBlePlMJ6ofE5NoVH06wf/958BUXFXfjPCFFFSWgihiLpkwnEWrmbptmsQKYi3+bkrDgQaXF6/CoaaBU5RB0xKaRIfdJ/qlyjPVK0MFfMSH6lJRpuBJ3DezxHOoNcOBB9Ki6q5TLCAgYhche38cHPXh0UE3Xlfyy2BS4zWtSXicqU+OJK1+YFoZr/ugFyWJY07jphhqZE05SLv6oZJQWEBGGe0AuhiSue7T4Y7f+xRqP6Ues4yKMv92Jw=="},{"iv":"euuQOpJWqXOehPA+","ct":"0Rlf+sSiM9oJIRsaQ1DgLb5Bj8CioyKRSr+7H9z0GWjOpyW+WBVU4oo="},{"iv":"fM7j4pV69VVrDIyV","ct":"9aubJC0F/EDbZMLae60uX3iO50lmOZnDOiPkV0JosKPezAFR2YSbxd7wD3ZhQKMDpu9g+TSY"},{"iv":"bdUc1JHE0ZmkyxyT","ct":"5T/2RIK1E4kqd/wlnhIM5fMAwPwJs4IQJc2cQJrj1PiEmE8Qb8S9Lj8xuub8"},{"iv":"7aShKx0QXXK0v24G","ct":"nerf2mtekx2GPBRw6H5n26hviXMPIC9MTbUCY64FZTSn5SDKK+h+RvE0htVJepCbBk5t"},{"iv":"E/Xe1iADVazAc2bH","ct":"rnXTeFPSwfMe7ZJQgkq8u1t9Fqm4i6Q1uwFuZGyl7tt0oP2HYGz0AnnwJywypyPOYV+B"},{"iv":"A6CW4kLRW3Nf5U4i","ct":"osR7CEzPzF2xGfX7edhDqqH7Rrn7Xx/F7x8q9Tlg97mBIeQ24ClgNRV8DEIihKnUug=="}]};
+const EVENT={budget:'₹300 max',day:'Wed, 23 Dec',note:'Keep it a secret until the exchange!'};
+const CLOSES=Date.UTC(2026,11,26,18,30); // end of 26 Dec 2026, India time
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'');
+$('foot').textContent=`${D.n} colleagues · open until 26 Dec`;
+
+if(Date.now()>CLOSES){$('ask').hidden=true;$('closed').hidden=false;$('foot').textContent=''}
+
+async function unlock(code){
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(code)),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(D.salt),iterations:D.it,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  for(const e of D.e){try{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},k,ub(e.ct));return JSON.parse(new TextDecoder().decode(p))}catch(x){}}
+  return null;
+}
+function show(d){
+  $('ask').hidden=true;const r=$('res');r.hidden=false;r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop');
+  $('card').classList.add('open');
+  if(d.all){r.innerHTML=`<h1>Full list</h1><p class="sub">${d.all.length} pairings. Organiser eyes only!</p><ul class="list">${d.all.map(p=>`<li><span>${esc(p[0])}</span><span>→</span><b>${esc(p[1])}</b></li>`).join('')}</ul><button class="ghost" id="hide">Hide</button>`}
+  else r.innerHTML=`<p class="sub" style="margin:0">Hi ${esc(d.f)}! You are the Secret Santa of</p><div class="who">${esc(d.t)}</div><div class="meta"><span>Budget: ${esc(EVENT.budget)}</span><span>Exchange: ${esc(EVENT.day)}</span></div><p class="sub">${esc(EVENT.note)}</p><button class="ghost" id="hide">Hide</button>`;
+  $('hide').addEventListener('click',reset);$('hide').focus();
+}
+function reset(){$('res').hidden=true;$('res').innerHTML='';$('ask').hidden=false;$('card').classList.remove('open');$('code').value='';$('err').textContent='';$('code').focus()}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('code').value;
+  if(norm(c).length<4){$('err').textContent='Please type your code.';return}
+  $('go').disabled=true;$('go').textContent='Unwrapping…';$('err').textContent='';
+  let d=null;try{d=await unlock(c)}catch(x){}
+  $('go').disabled=false;$('go').textContent='Reveal my match';
+  if(d)show(d);else{$('err').textContent="That code didn't match. Check it and try again.";$('code').select()}
+});
+}
+</script>
+</body>
+</html>
